@@ -53,7 +53,8 @@ AIによる評価を含めて丁寧に校正したいときは「しっかり校
 
 ## 必要なもの
 
-- Python 3.9以上（スクリプトは標準ライブラリーだけで動きます）
+- Python 3.9以上（引用の照合と校正のスクリプト。標準ライブラリーだけで動きます）
+- Node.js 18以上（HTMLへの変換。npmのパッケージは要りません）
 - `pdftotext`（poppler）。なくても動きますが、引用の照合の精度が下がります。macOSでは`brew install poppler`
 - 校正に使う場合：Node.js 18以上とdocs-rules
 
@@ -65,8 +66,7 @@ AIによる評価を含めて丁寧に校正したいときは「しっかり校
 | `skills/paper-analysis/references/` | レポートの構成、論文の手に入れ方、校正の上限、デザイン |
 | `skills/paper-analysis/scripts/check_quotes.py` | 原文の引用を本文と照合する |
 | `skills/paper-analysis/scripts/proof.py` | docs-rulesの採点を、出力を絞って実行する |
-| `skills/paper-analysis/scripts/render_html.py` | 原稿のMarkdownをHTMLにする |
-| `skills/paper-analysis/assets/template.html` | HTMLのテンプレート（DADSのトークン） |
+| `skills/paper-analysis/scripts/render.mjs` | 原稿のMarkdownをHTMLにする。[md-renderer](https://github.com/knk1313/md-renderer)のDADSのテーマから作ったファイル |
 | `tests/` | スクリプトのテスト。入力は架空の論文 |
 | `docs/` | READMEの画像と、その元にした見本の原稿 |
 | `ci/plugin-validate/` | CIでプラグインの設定を検証するときに使うClaude Codeの版 |

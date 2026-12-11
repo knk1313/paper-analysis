@@ -42,11 +42,22 @@ class CheckQuotesTest(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
 
 
+def render(md_path: Path, out: Path, *opts: str) -> subprocess.CompletedProcess:
+    """HTMLへの変換（md-renderer で作った render.mjs の DADS のテーマ）を動かす。"""
+    return subprocess.run(
+        ["node", str(SCRIPTS / "render.mjs"), str(md_path), str(out), "--theme", "dads", "--date", "2026-12-02", *opts],
+        capture_output=True,
+        text=True,
+    )
+
+
 class RenderHtmlTest(unittest.TestCase):
+    """変換そのもののテストは md-renderer にある。ここでは、スキルの手順どおりに動かして、要るものが出るかを確かめる。"""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         out = Path(self.tmp.name) / "report.html"
-        r = run("render_html.py", str(FIXTURES / "report.md"), str(out))
+        r = render(FIXTURES / "report.md", out, "--footer", "〔 〕は根拠の場所を示します。")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.html = out.read_text(encoding="utf-8")
 
@@ -56,17 +67,29 @@ class RenderHtmlTest(unittest.TestCase):
     def test_no_placeholders_left(self):
         self.assertNotIn("{{", self.html)
 
-    def test_title_and_toc(self):
+    def test_title_and_sections(self):
         self.assertIn("<title>Sample Paper on Deliberation Summaries</title>", self.html)
-        self.assertIn('<a href="#s1">書誌情報</a>', self.html)
+        self.assertIn('<h2 id="s1">書誌情報</h2>', self.html)
+
+    def test_toc_with_four_sections(self):
+        # 目次は、節が4つ以上のときに付く（md-renderer の決まり）
+        with tempfile.TemporaryDirectory() as d:
+            src, out = Path(d) / "r.md", Path(d) / "r.html"
+            src.write_text("# 題\n\n" + "".join(f"## 節{i}\n\n本文\n\n" for i in range(1, 5)), encoding="utf-8")
+            self.assertEqual(render(src, out).returncode, 0)
+            self.assertIn('<a href="#s1">節1</a>', out.read_text(encoding="utf-8"))
 
     def test_parts_are_rendered(self):
         self.assertIn('<span class="cite">〔p.2 §3〕</span>', self.html)
         self.assertIn('<span class="quote-label">原文</span>', self.html)
-        self.assertIn('class="note"', self.html)
+        self.assertIn('<span class="note-label">論文外の補足</span>', self.html)
         self.assertIn('<td class="num">0.91</td>', self.html)
         # 入れ子の箇条書き
         self.assertRegex(self.html, r"<li>[^<]*<span class=\"cite\">[^<]*</span><ul><li>")
+
+    def test_footer(self):
+        self.assertIn('<footer class="page"><p>', self.html)
+        self.assertIn("は根拠の場所を示します。</p></footer>", self.html)
 
     def test_dark_mode(self):
         self.assertIn("prefers-color-scheme: dark", self.html)
@@ -76,14 +99,14 @@ class RenderHtmlTest(unittest.TestCase):
 class RenderLooseListTest(unittest.TestCase):
     """番号のあとに空白がない番号付きの行の扱い。"""
 
-    @classmethod
-    def setUpClass(cls):
-        spec = importlib.util.spec_from_file_location("render_html", SCRIPTS / "render_html.py")
-        cls.render = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(cls.render)
-
     def body(self, md: str) -> str:
-        return self.render.convert("## 節\n\n" + md)[2]
+        with tempfile.TemporaryDirectory() as d:
+            src, out = Path(d) / "r.md", Path(d) / "r.html"
+            src.write_text("# 題\n\n## 節\n\n" + md, encoding="utf-8")
+            r = render(src, out)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            html = out.read_text(encoding="utf-8")
+        return html[html.index("<main>"):html.index("</main>")]
 
     def test_consecutive_lines_become_list(self):
         html = self.body("1.単語を1つ読む\n2.表にあれば頻度を1増やす\n3．なければ頻度1で登録する\n")

@@ -1,6 +1,6 @@
 # レポートのデザイン
 
-`scripts/render_html.py` が使う `assets/template.html` は、knk1313/workspace-ui-template-dads（https://github.com/knk1313/workspace-ui-template-dads）のデザインに合わせている。もとは、デジタル庁デザインシステム（DADS）の公式のデザイントークン（`@digital-go-jp/design-tokens` 2.0.1）である。
+`scripts/render.mjs` のDADSのテーマ（md-renderer（https://github.com/knk1313/md-renderer）の `src/themes/dads/`）は、knk1313/workspace-ui-template-dads（https://github.com/knk1313/workspace-ui-template-dads）のデザインに合わせている。もとは、デジタル庁デザインシステム（DADS）の公式のデザイントークン（`@digital-go-jp/design-tokens` 2.0.1）である。
 
 ## 合わせていること
 
@@ -20,6 +20,8 @@
 - 論文外の補足：警告の色の枠。論文の中の事実と区別するため、見た目を変えている
 
 ## 変えるとき
+
+見た目は `render.mjs` に入っているので、md-rendererの `src/themes/dads/page.html` を直し、このリポジトリに書き出す（`node build.mjs --out <このリポジトリ>/skills/paper-analysis/scripts`）。
 
 - 色を変えるときは、`:root`、`@media (prefers-color-scheme: dark)`、`:root[data-theme="dark"]` の3か所を同じように直す
 - 文字と背景の組み合わせは、文字で4.5:1以上、線や部品で3:1以上を保つ。もとのテンプレートの `src/tokens/contrast.test.ts` で確かめた組み合わせだけを使っている
