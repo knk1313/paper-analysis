@@ -19,7 +19,7 @@
 | スクリプトの構文 | `python3 -m py_compile skills/paper-analysis/scripts/*.py` | リポジトリのルート |
 | プラグインの検証 | `npm ci`の後に`node_modules/.bin/claude plugin validate ../..` | `ci/plugin-validate/` |
 
-依存のインストールとビルドはない。Pythonのスクリプトは標準ライブラリーだけで書く。HTMLへの変換（`skills/paper-analysis/scripts/render.mjs`）は、別のリポジトリのmd-renderer（https://github.com/knk1313/md-renderer）で作ったファイルなので、手で直さない。変換や見た目を変えるときはmd-rendererで直し、`node build.mjs --out <このリポジトリ>/skills/paper-analysis/scripts` で書き出す。
+依存のインストールとビルドはない。Pythonのスクリプトは標準ライブラリーだけで書く。HTMLへの変換（`skills/paper-analysis/scripts/render.mjs`）は、別のリポジトリの[md-renderer](https://github.com/knk1313/md-renderer)で作ったファイルなので、手で直さない。変換や見た目を変えるときはmd-rendererで直し、`node build.mjs --out <このリポジトリ>/skills/paper-analysis/scripts` で書き出す。
 
 ## git操作
 

@@ -1,6 +1,6 @@
 # レポートのデザイン
 
-`scripts/render.mjs` のDADSのテーマ（md-renderer（https://github.com/knk1313/md-renderer）の `src/themes/dads/`）は、knk1313/workspace-ui-template-dads（https://github.com/knk1313/workspace-ui-template-dads）のデザインに合わせている。もとは、デジタル庁デザインシステム（DADS）の公式のデザイントークン（`@digital-go-jp/design-tokens` 2.0.1）である。
+`scripts/render.mjs` のDADSのテーマ（[md-renderer](https://github.com/knk1313/md-renderer)の `src/themes/dads/`）は、knk1313/workspace-ui-template-dads（https://github.com/knk1313/workspace-ui-template-dads）のデザインに合わせている。もとは、デジタル庁デザインシステム（DADS）の公式のデザイントークン（`@digital-go-jp/design-tokens` 2.0.1）である。
 
 ## 合わせていること
 
