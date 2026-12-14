@@ -1,6 +1,6 @@
 # 日本語の校正（予算の上限つき）
 
-docs-rulesスキル（https://github.com/knk1313/docs-rules）のルールで、原稿の日本語を校正する。docs-rulesの手順をそのまま使うと、ルールのファイル（約10万字）とAIによる評価で数万トークンを使う。論文分析では校正は仕上げの工程なので、次の段階に分け、上限を超えない範囲だけを行う。
+docs-rulesスキル（https://github.com/knk1313/docs-rules）のルールで、原稿の日本語を校正する。docs-rulesの手順をそのまま使うと、ルールの節を読むことと書き直しの繰り返しで数万トークンを使う。論文分析では校正は仕上げの工程なので、次の段階に分け、上限を超えない範囲だけを行う。
 
 ## 上限
 
@@ -8,8 +8,7 @@ docs-rulesスキル（https://github.com/knk1313/docs-rules）のルールで、
 | --- | --- | --- |
 | 書き直しに渡す違反の数 | 30件 | `proof.py --max <件数>` |
 | 書き直しの回数 | 1回 | 利用者が「校正を繰り返して」と頼んだときだけ、最大3回まで |
-| AIによる評価 | 行わない | 利用者が「しっかり校正して」「AIでも校正して」と頼んだときだけ行う |
-| AIによる評価の費用 | 0.50ドルまで | 環境変数 `PAPER_ANALYSIS_PROOF_BUDGET_USD`、または利用者が指定した金額 |
+| docs-rulesの検査で仕上げる（段階3） | 行わない | 利用者が「しっかり校正して」と頼んだときだけ行う |
 
 利用者が「校正はいらない」「急いで」と言ったときは、校正を飛ばし、報告にそのことを書く。
 
@@ -35,21 +34,18 @@ python3 <スキルのディレクトリ>/scripts/proof.py <作業フォルダー
 
 書き直しの後は、必ず `check_quotes.py` を実行し直す。
 
-## 段階3：AIによる評価（頼まれたときだけ）
+## 段階3：docs-rulesの検査で仕上げる（頼まれたときだけ）
 
-docs-rulesの `prompts/evaluate.md` の手順で評価する。費用の上限をかけるため、別のプロセスで動かす。
+段階2の後に、docs-rulesスキルの「検査して直す」の手順で、残った違反を件数の上限なしに直す。AIによる評価は行わない。`lookup.mjs` と `diff.mjs` は、`proof.py` が1行目に出す `score.mjs` と同じ `evaluators/` にある。
 
-```bash
-claude -p --model sonnet --max-budget-usd "${PAPER_ANALYSIS_PROOF_BUDGET_USD:-0.50}" \
-  --allowedTools "Read,Grep,Glob" \
-  "docs-rulesスキルの prompts/evaluate.md の手順で、<作業フォルダー>/report.md を評価し、違反をJSONで返して。\
-   ただし、原文の引用（「原文：」の行と「>」の行）と〔〕の中は対象外。docs-rulesのディレクトリ：<docs-rulesのディレクトリ>" \
-  > <作業フォルダー>/ai-eval.json
-```
+1. 直す前の `report.md` を `<作業フォルダー>/report-before-3.md` に写す
+2. `python3 <スキルのディレクトリ>/scripts/proof.py <作業フォルダー>/report.md --max 1000 --save <作業フォルダー>/score-3.json` で違反をすべて出す。引用と根拠の場所への指摘は、段階1と同じく除かれる。`score-3.json` には除いた指摘も入っているので、直すのは `proof.py` が出した違反だけにする
+3. `node <evaluatorsのディレクトリ>/lookup.mjs --violations <作業フォルダー>/score-3.json` で、違反したルールの節だけを読む
+4. `score-3.json` の各違反の `severity` が「誤り」のものから直す。`confidence` が「中」の違反は、該当箇所を読み、本当に違反のときだけ直す
+5. `proof.py` を `--max 1000` でもう一度実行する。違反がなくなるか、同じ違反が2回続けて残るまで繰り返し、繰り返しは3回までにする
+6. `node <evaluatorsのディレクトリ>/diff.mjs <作業フォルダー>/report-before-3.md <作業フォルダー>/report.md` で、数値、日付、否定、確度（「必ず」「おそらく」など）、英字やURLの語が変わっていないかを確かめる。変わっていたら、直す前の形に戻す
 
-- `claude` のコマンドがない環境（claude.aiなど）では、サブエージェントに同じ依頼を渡す。その場合は費用の上限を強制できないため、依頼の文に「rules/ のうち notation.md、grammar.md、forbidden-words.md だけを読む」と範囲を絞り、報告に「上限を強制できなかった」と書く
-- 上限に達して途中で止まったときは、得られた違反だけを使い、報告にそのことを書く
-- 評価で出た違反は、段階2と同じやり方で1回だけ書き直す。評価は繰り返さない。結果が実行ごとに揺れ、費用が増えるだけになりやすいため
+段階3の後も、`check_quotes.py` を実行し直す。
 
 ## 報告の書き方
 
@@ -57,4 +53,4 @@ claude -p --model sonnet --max-budget-usd "${PAPER_ANALYSIS_PROOF_BUDGET_USD:-0.
 校正：機械の採点で違反18件 → 書き直し1回で残り2件（NOT-016「ヶ」は固有名詞のため残した、ほか1件）
 ```
 
-AIによる評価を行ったときは、使った上限の金額と、上限に達したかどうかも書く。
+段階3を行ったときは、繰り返した回数と、意味の差分で戻した箇所も書く。
