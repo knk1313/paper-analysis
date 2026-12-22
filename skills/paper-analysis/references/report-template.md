@@ -1,12 +1,12 @@
-# レポートの構成
+# Report structure
 
-原稿（`report.md`）は、次の型で書く。見出しの名前と順序は変えない。読み手が複数のレポートを読み比べるとき、同じ場所に同じ情報があると探しやすいためである。論文の種類によって書く内容がない節は、消さずに「この論文には該当する記述がない」と一文で書く。
+Write the manuscript (`report.md`) in the following format. Do not change the names or order of the headings. When the reader compares several reports, having the same information in the same place makes it easy to find. For a section with no content to write because of the kind of paper, do not delete it; write 「この論文には該当する記述がない」 in one sentence.
 
-案内のコメント（`<!-- -->`）は原稿に残さない（HTMLにするときも無視されるが、校正の対象を減らすため）。
+Do not leave the guidance comments (`<!-- -->`) in the manuscript (they are ignored when turned into HTML, but this reduces what is subject to proofreading).
 
-箇条書きは、1項目を1行に書き、記号や番号のあとに半角スペースを入れる（`- 項目`、`1. 手順`）。文の中に「1.〜2.〜」と番号を並べて書かない。HTMLにしたとき、番号付きのリストとして表示するためである。
+In bullet lists, write one item per line with a half-width space after the mark or number (`- 項目`, `1. 手順`). Do not write numbers in a row inside a sentence like 「1.〜2.〜」, so that they display as numbered lists in HTML.
 
-原文の引用（`> 原文：`）を二つ続けるときは、間に地の文を一文はさむ。どの主張の根拠かが分かるようにするためである。
+When placing two quotes of original text (`> 原文：`) in succession, put one sentence of prose between them, so it is clear which claim each is evidence for.
 
 ````markdown
 # <論文のタイトル（原題のまま）>
@@ -83,9 +83,9 @@
 <!-- 論文の中で定義がなく、理解のために一般的な意味を添える用語は、意味の欄の先頭に「論文外の補足：」と書く -->
 ````
 
-## 書き方の例
+## Writing examples
 
-### 結果の節
+### The 結果 (results) section
 
 ```markdown
 提案手法は、ImageNetの検証データで上位1位の正解率（top-1 accuracy）84.3%を達成し、比較対象のうち最も高かったResNet-152（82.1%）を2.2ポイント上回った〔p.7 表2〕。
@@ -95,12 +95,12 @@
 著者は、この差を注意機構による長い距離の依存関係の捉え方によるものと解釈している〔p.8 §5.1〕。ただし、注意機構を外した条件の比較（アブレーション）は、表4の小規模なデータでだけ行われている〔p.9 表4〕。
 ```
 
-最後の文は、論文の中の事実（比較がどのデータで行われたか）だけで構成されている。「したがって主張は弱い」のような評価は加えない。
+The last sentence consists only of facts within the paper (on which data the comparison was made). Do not add evaluation such as 「したがって主張は弱い」.
 
-### 論文外の補足
+### Supplement from outside the paper (論文外の補足)
 
 ```markdown
 > 論文外の補足：アブレーション（ablation）は、構成要素を一つずつ取り除いて、その要素の寄与を調べる実験の一般的な呼び名である。
 ```
 
-本文の節では使わず、用語集の中か、用語集の直後にだけ置く。
+Do not use it in body sections; place it only inside the glossary or right after it.

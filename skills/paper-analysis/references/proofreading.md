@@ -1,56 +1,56 @@
-# 日本語の校正（予算の上限つき）
+# Proofreading the Japanese (with a budget cap)
 
-docs-rulesスキル（https://github.com/knk1313/docs-rules）のルールで、原稿の日本語を校正する。docs-rulesの手順をそのまま使うと、ルールの節を読むことと書き直しの繰り返しで数万トークンを使う。論文分析では校正は仕上げの工程なので、次の段階に分け、上限を超えない範囲だけを行う。
+Proofread the manuscript's Japanese with the rules of the docs-rules skill (https://github.com/knk1313/docs-rules). Following the docs-rules procedure as is uses tens of thousands of tokens on reading rule sections and repeating rewrites. In paper analysis, proofreading is a finishing step, so divide it into the following stages and do only the range that does not exceed the caps.
 
-## 上限
+## Caps
 
-| 項目 | 既定値 | 変え方 |
+| Item | Default | How to change |
 | --- | --- | --- |
-| 書き直しに渡す違反の数 | 30件 | `proof.py --max <件数>` |
-| 書き直しの回数 | 1回 | 利用者が「校正を繰り返して」と頼んだときだけ、最大3回まで |
-| docs-rulesの検査で仕上げる（段階3） | 行わない | 利用者が「しっかり校正して」と頼んだときだけ行う |
+| Number of violations passed to rewriting | 30 | `proof.py --max <件数>` (<件数> = count) |
+| Number of rewrites | Once | Only when the user asked for 「校正を繰り返して」, up to 3 times |
+| Finishing with docs-rules inspection (stage 3) | Not done | Only when the user asked for 「しっかり校正して」 |
 
-利用者が「校正はいらない」「急いで」と言ったときは、校正を飛ばし、報告にそのことを書く。
+When the user said 「校正はいらない」「急いで」, skip proofreading and write that in the report.
 
-## 段階1：機械の採点（既定で行う）
+## Stage 1: mechanical scoring (done by default)
 
 ```bash
 python3 <スキルのディレクトリ>/scripts/proof.py <作業フォルダー>/report.md --save <作業フォルダー>/score-1.json
 ```
 
-- `proof.py` は、docs-rulesの `evaluators/score.mjs` を探して実行し、違反を最大30件だけ、1件1行で出す。採点結果の全体（ルールの一覧など、長い部分）は `--save` のファイルにだけ書き、会話には出さない
-- 原文の引用（`原文：` の行と `>` の行）と、根拠の場所（`〔…〕`）への指摘は、直してはいけないので除いてある
-- 終了コード3は、docs-rulesかNode.jsがない。校正を飛ばし、報告に「docs-rulesが見つからないため校正を省いた」と書く
-- `score.mjs` の場所が見つからないときは、`--score <パス>` か環境変数 `DOCS_RULES_SCORE` で渡せる
+- `proof.py` finds and runs docs-rules' `evaluators/score.mjs` and outputs only up to 30 violations, one per line. The whole scoring result (long parts such as the rule list) is written only to the `--save` file and not output to the conversation
+- Findings on quoted original text (`原文：` lines and `>` lines) and on evidence locations (`〔…〕`) are excluded because they must not be fixed
+- Exit code 3 means docs-rules or Node.js is missing. Skip proofreading and write 「docs-rulesが見つからないため校正を省いた」 in the report
+- When the location of `score.mjs` is not found, it can be passed with `--score <パス>` (<パス> = path) or the environment variable `DOCS_RULES_SCORE`
 
-## 段階2：書き直し（既定で1回）
+## Stage 2: rewriting (once by default)
 
-段階1で出た違反だけを直す。
+Fix only the violations reported in stage 1.
 
-- `→` の後に直し方の候補（`「A」→「B」`）があれば、それに従う
-- 直し方が分からない違反だけ、docs-rulesの `rules/` から該当するルールIDの節を検索して読む（`grep -n -A 12 "<ルールID>" <docs-rulesのディレクトリ>/rules/*.md`）。ルールのファイルを丸ごと読まない。トークンを使う主な原因になるため
-- 事実の内容（数値、固有名詞、根拠の場所、原文の引用）は変えない。直すと意味が変わる違反は直さず、残った違反として報告する
-- 書き直した後に `proof.py` をもう一度実行し、`--save <作業フォルダー>/score-2.json` に保存する。違反の数の変化を報告に使う
+- If there is a suggested fix after `→` (`「A」→「B」`), follow it
+- Only for violations you do not know how to fix, search docs-rules' `rules/` for the section of the rule ID and read it (`grep -n -A 12 "<ルールID>" <docs-rulesのディレクトリ>/rules/*.md`, with the rule ID and the docs-rules directory). Do not read whole rule files, because that is the main cause of token use
+- Do not change factual content (numbers, proper nouns, evidence locations, quoted original text). Do not fix violations whose fix would change the meaning; report them as remaining violations
+- After rewriting, run `proof.py` again and save with `--save <作業フォルダー>/score-2.json`. Use the change in the number of violations in the report
 
-書き直しの後は、必ず `check_quotes.py` を実行し直す。
+After rewriting, always rerun `check_quotes.py`.
 
-## 段階3：docs-rulesの検査で仕上げる（頼まれたときだけ）
+## Stage 3: finishing with docs-rules inspection (only when asked)
 
-段階2の後に、docs-rulesスキルの「検査して直す」の手順で、残った違反を件数の上限なしに直す。AIによる評価は行わない。`lookup.mjs` と `diff.mjs` は、`proof.py` が1行目に出す `score.mjs` と同じ `evaluators/` にある。
+After stage 2, fix the remaining violations with no cap on their number, by the 「検査して直す」 (inspect and fix) procedure of the docs-rules skill. Do not do AI evaluation. `lookup.mjs` and `diff.mjs` are in the same `evaluators/` as the `score.mjs` that `proof.py` prints on its first line.
 
-1. 直す前の `report.md` を `<作業フォルダー>/report-before-3.md` に写す
-2. `python3 <スキルのディレクトリ>/scripts/proof.py <作業フォルダー>/report.md --max 1000 --save <作業フォルダー>/score-3.json` で違反をすべて出す。引用と根拠の場所への指摘は、段階1と同じく除かれる。`score-3.json` には除いた指摘も入っているので、直すのは `proof.py` が出した違反だけにする
-3. `node <evaluatorsのディレクトリ>/lookup.mjs --violations <作業フォルダー>/score-3.json` で、違反したルールの節だけを読む
-4. `score-3.json` の各違反の `severity` が「誤り」のものから直す。`confidence` が「中」の違反は、該当箇所を読み、本当に違反のときだけ直す
-5. `proof.py` を `--max 1000` でもう一度実行する。違反がなくなるか、同じ違反が2回続けて残るまで繰り返し、繰り返しは3回までにする
-6. `node <evaluatorsのディレクトリ>/diff.mjs <作業フォルダー>/report-before-3.md <作業フォルダー>/report.md` で、数値、日付、否定、確度（「必ず」「おそらく」など）、英字やURLの語が変わっていないかを確かめる。変わっていたら、直す前の形に戻す
+1. Copy the `report.md` before fixing to `<作業フォルダー>/report-before-3.md`
+2. Output all violations with `python3 <スキルのディレクトリ>/scripts/proof.py <作業フォルダー>/report.md --max 1000 --save <作業フォルダー>/score-3.json`. Findings on quotes and evidence locations are excluded as in stage 1. `score-3.json` also contains the excluded findings, so fix only the violations `proof.py` output
+3. Read only the sections of the violated rules with `node <evaluatorsのディレクトリ>/lookup.mjs --violations <作業フォルダー>/score-3.json`
+4. Fix first those violations in `score-3.json` whose `severity` is 「誤り」. For violations whose `confidence` is 「中」, read the place and fix only when it really is a violation
+5. Run `proof.py` again with `--max 1000`. Repeat until there are no violations or the same violation remains two times in a row, with up to 3 repetitions
+6. Confirm with `node <evaluatorsのディレクトリ>/diff.mjs <作業フォルダー>/report-before-3.md <作業フォルダー>/report.md` that numbers, dates, negations, degrees of certainty (「必ず」「おそらく」 and the like), and words in Latin letters or URLs have not changed. If they have, revert to the form before fixing
 
-段階3の後も、`check_quotes.py` を実行し直す。
+After stage 3 too, rerun `check_quotes.py`.
 
-## 報告の書き方
+## How to write the report
 
 ```text
 校正：機械の採点で違反18件 → 書き直し1回で残り2件（NOT-016「ヶ」は固有名詞のため残した、ほか1件）
 ```
 
-段階3を行ったときは、繰り返した回数と、意味の差分で戻した箇所も書く。
+When stage 3 was done, also write the number of repetitions and the places reverted because of the meaning diff.

@@ -5,134 +5,136 @@ description: 論文1本を、本文に書かれた事実だけを根拠に深く
 
 # paper-analysis
 
-論文1本を深く理解するためのレポートを作る。レポートの価値は「論文に何が書いてあるか」を正確に、根拠の場所つきで示すことにある。読み手はレポートを入口にして原文に戻れることを期待しているため、論文に書かれていないこと（分析者の感想、利用者の研究への示唆、論文の外の知識による評価）は書かない。
+Make a report for deeply understanding one paper. The value of the report is in showing 「論文に何が書いてあるか」 (what the paper says) accurately, with the location of the evidence. The reader expects to use the report as an entry point back to the original, so do not write what is not in the paper (the analyst's impressions, implications for the user's research, evaluation based on knowledge outside the paper).
 
-## 全体の流れ
+Write the report and the final reply in Japanese.
 
-1. 論文を手に入れ、本文をテキストにする
-2. 根拠メモを作る（論文から事実を、場所と原文つきで抜き出す）
-3. 根拠メモだけを材料に、レポートの原稿（Markdown）を書く
-4. 原稿を点検する（原文の引用の照合、数値の照合）
-5. 日本語を校正する（予算の上限つき）
-6. HTMLにしてArtifactとして公開する
+## Overall flow
 
-作業用のファイルは、作業用の場所（スクラッチパッドがあればその中）に `paper-analysis-<短い名前>/` を作ってまとめる。ダウンロードした論文は、その下の `source/` という空のフォルダーに置く。
+1. Obtain the paper and turn the body into text
+2. Make evidence notes (extract facts from the paper with location and original text)
+3. Write the report manuscript (Markdown) using only the evidence notes as material
+4. Check the manuscript (matching of quoted original text, matching of numbers)
+5. Proofread the Japanese (with a budget cap)
+6. Turn it into HTML and publish as an Artifact
 
-## 1. 論文を手に入れる
+Keep working files together: create `paper-analysis-<短い名前>/` (<短い名前> = a short name) in the working location (inside the scratchpad if there is one). Put downloaded papers in an empty folder called `source/` under it.
 
-入力の種類ごとの手順は `references/sources.md` にある。要点だけ書く。
+## 1. Obtain the paper
 
-- PDFのファイル：`pdftotext -layout <PDF> <作業フォルダー>/paper.txt` でテキストにする。`pdftotext` がなければ、Readツールでページを指定して読む（1回に20ページまで）
-- arXiv：`https://arxiv.org/pdf/<ID>` からPDFを取る。版（v1、v2…）の指定があればそれに従い、なければ最新版を使い、使った版をレポートに書く
-- DOIや出版社のURL：まずオープンアクセスの版を探す。全文が手に入らないときは、要旨だけで分析せず、利用者にPDFを求める。要旨だけでは「深い理解」という目的を果たせないため
+The procedure for each kind of input is in `references/sources.md`. Only the key points are written here.
 
-テキストにしたら、ページの区切り（`\f`）が残っていることを確かめる。ページ番号を根拠に使うためである。
+- PDF file: turn it into text with `pdftotext -layout <PDF> <作業フォルダー>/paper.txt` (<作業フォルダー> = the working folder). Without `pdftotext`, read it with the Read tool by specifying pages (up to 20 pages at a time)
+- arXiv: get the PDF from `https://arxiv.org/pdf/<ID>`. If a version (v1, v2…) is specified, follow it; otherwise use the latest version, and write the version used in the report
+- DOI or publisher URL: first look for an open access version. When the full text cannot be obtained, do not analyze from the abstract alone; ask the user for the PDF. The abstract alone cannot achieve the purpose of 「深い理解」
 
-## 2. 根拠メモを作る
+After turning it into text, confirm that the page breaks (`\f`) remain, because page numbers are used as evidence.
 
-本文を最初から最後まで読み、次の項目を `<作業フォルダー>/evidence.md` に抜き出す。レポートはこのメモだけを材料に書く。読みながら直接レポートを書くと、記憶で補ったことや論文の外の知識が混ざりやすいためである。
+## 2. Make evidence notes
 
-- 研究の問い、目的、貢献として著者が挙げていること
-- 手法、データ、実験の設定（数値、条件、比較対象）
-- 結果（表や図の数値。単位と条件を落とさない）
-- 著者が述べた解釈、限界、今後の課題
-- 用語の定義（論文の中で定義されているもの）
+Read the body from beginning to end and extract the following items into `<作業フォルダー>/evidence.md`. Write the report using only these notes as material. Writing the report directly while reading makes it easy for things filled in from memory and knowledge outside the paper to get mixed in.
 
-1項目につき、次の形で書く。
+- What the authors give as the research question, purpose, and contributions
+- Method, data, experiment settings (numbers, conditions, comparison targets)
+- Results (numbers in tables and figures. Do not drop units or conditions)
+- Interpretations, limitations, and future work stated by the authors
+- Definitions of terms (those defined in the paper)
+
+Write each item in the following form.
 
 ```text
 - [p.5 §3.2] 提案手法は、検証データで正解率91.2%を達成した
   原文："Our method achieves 91.2% accuracy on the validation set"
 ```
 
-- 場所は、ページ（`p.`）と節（`§`）、図表（`図2`、`表3`）で示す。ページ番号は論文に印刷されたものではなく、PDFの何ページ目かを使う（印刷されていない論文もあるため）。印刷されたページ番号を使った場合はレポートの書誌情報にその旨を書く
-- 原文は、論文から一字一句そのまま写す。後で機械的に照合するため、言い換えや省略をしない。長いときは、主張の中心になる一文だけを写す
-- 図の中の数値など、テキストにならない情報は、Readツールで該当ページを画像として見て拾う。その場合は原文の行に `（図から読み取り）` と書く
+- Show the location by page (`p.`), section (`§`), and figure or table (`図2`, `表3`). For the page number, use which page of the PDF it is, not the number printed in the paper (because some papers print none). If you used printed page numbers, state that in the report's bibliographic information
+- Copy the original text verbatim from the paper. It is matched mechanically later, so do not paraphrase or abbreviate. When it is long, copy only the one sentence central to the claim
+- Pick up information that does not become text, such as numbers inside figures, by viewing the page as an image with the Read tool. In that case write `（図から読み取り）` on the 原文 (original text) line
 
-## 3. 原稿を書く
+## 3. Write the manuscript
 
-`references/report-template.md` の構成で、`<作業フォルダー>/report.md` に日本語の原稿を書く。
+Write the Japanese manuscript to `<作業フォルダー>/report.md` with the structure of `references/report-template.md`.
 
-### 書いてよいこと、書かないこと
+### What to write and what not to write
 
-| 書く | 書かない |
+| Write | Do not write |
 | --- | --- |
-| 論文に書かれた事実、数値、主張 | 分析者の評価（「画期的」「説得力がある」など） |
-| 著者自身が述べた限界と課題 | 論文が述べていない弱点の指摘 |
-| 論文の中の定義に基づく用語の説明 | 利用者の研究への示唆や応用の提案 |
-| 論文に書かれていないことの明示（「データの規模は記載がない」） | 論文の外の知識による補足や推測 |
+| Facts, numbers, and claims written in the paper | The analyst's evaluation (「画期的」「説得力がある」 and the like) |
+| Limitations and open issues the authors themselves stated | Pointing out weaknesses the paper does not state |
+| Explanations of terms based on definitions in the paper | Implications for the user's research or proposals for application |
+| Explicit statement of what is not written in the paper (「データの規模は記載がない」) | Supplements or guesses from knowledge outside the paper |
 
-最後の行が大事である。理解のために論文の外の説明（一般的な用語の意味など）がどうしても要るときは、用語集の中か直後にだけ書き、`論文外の補足：` と明示する（書き方は `references/report-template.md` の例）。本文の節には混ぜない。
+The last row is important. When an explanation from outside the paper (the meaning of a general term and the like) is truly needed for understanding, write it only inside or right after the glossary, and mark it explicitly with `論文外の補足：` (for how to write it, see the example in `references/report-template.md`). Do not mix it into the body sections.
 
-### 根拠の示し方
+### How to show evidence
 
-- 事実を述べる文には、文末に根拠の場所を `〔p.5 §3.2〕` の形で付ける。複数あれば `〔p.5 §3.2、表3〕` とする
-- 主張の中心になる箇所には、根拠メモの原文を引用として添える（`> 原文："..."`）。全部の文に付けると読みにくいため、各節で2〜4か所に絞る
-- 著者の主張（「〜と著者は述べている」）と、実験で示された結果（「表3では〜」）を書き分ける。読み手が、どこまでが証拠に裏づけられているかを判断できるようにするためである
+- At the end of each sentence stating a fact, attach the location of the evidence in the form `〔p.5 §3.2〕`. When there are several, write `〔p.5 §3.2、表3〕`
+- At places central to a claim, add the original text from the evidence notes as a quote (`> 原文："..."`). Attaching it to every sentence makes it hard to read, so narrow it to 2 to 4 places per section
+- Distinguish the authors' claims (「〜と著者は述べている」) from results shown by experiments (「表3では〜」), so the reader can judge how far things are backed by evidence
 
-### 文章
+### Prose
 
-- 読み手は、その分野をある程度知っているが、この論文はまだ読んでいない人を想定する
-- 英語の専門用語は、初出で `訳語（原語）` の形にする。定着した訳語がなければ原語のまま書く
-- 数値は原文のとおりに書き、丸めない。単位と条件（どのデータで、何と比べて）を必ず添える
+- Assume a reader who knows the field to some extent but has not yet read this paper
+- Write English technical terms as `訳語（原語）` (translated term (original)) at first appearance. If there is no established translation, write the original as is
+- Write numbers as in the original and do not round. Always attach units and conditions (on which data, compared with what)
 
-## 4. 原稿を点検する
+## 4. Check the manuscript
 
-### 原文の照合（機械）
+### Matching the original text (mechanical)
 
 ```bash
 python3 <スキルのディレクトリ>/scripts/check_quotes.py <作業フォルダー>/report.md <作業フォルダー>/paper.txt
 ```
 
-`<スキルのディレクトリ>` は、このSKILL.mdがあるディレクトリの絶対パスである。原稿の `原文："..."` が本文に見つからなければ、行番号つきで報告する。見つからない引用は、写し間違いか、論文にない文である。`paper.txt` を検索して正しい文に直すか、引用を消す。`（図から読み取り）` の行は照合の対象外になる。
+`<スキルのディレクトリ>` (the skill directory) is the absolute path of the directory containing this SKILL.md. If a `原文："..."` in the manuscript is not found in the body, it is reported with the line number. A quote that is not found is either a copying mistake or a sentence that is not in the paper. Search `paper.txt` and fix it to the correct sentence, or delete the quote. Lines with `（図から読み取り）` are excluded from matching.
 
-### 数値と主張の照合（読んで確かめる）
+### Matching numbers and claims (check by reading)
 
-原稿の数値を一つずつ、根拠の場所の本文と見比べる。特に次の取り違えが起きやすい。
+Compare the numbers in the manuscript one by one with the body at the evidence location. The following mix-ups are especially likely.
 
-- 表の行と列（どの手法の、どのデータセットの値か）
-- 比較の向き（「〜より高い」「〜%改善」の基準）
-- 著者の主張と結果の混同（著者が「示唆される」と書いたことを「示した」と書いていないか）
+- Table rows and columns (which method's and which dataset's value it is)
+- Direction of comparison (the baseline of 「〜より高い」「〜%改善」)
+- Confusing the authors' claims with results (whether something the authors wrote as 「示唆される」 is written as 「示した」)
 
-照合の途中で、論文の中の記述どうしの食い違い（要旨や本文の数値と表の数値が違うなど）に気づいたら、原稿の「論文の中の食い違い」の節に、両方の場所つきで書く。論文の中の事実どうしの比較なので、評価には当たらない。
+If during matching you notice disagreements between statements within the paper (numbers in the abstract or body differ from numbers in a table, and so on), write them in the 「論文の中の食い違い」 section of the manuscript with both locations. It is a comparison between facts within the paper, so it is not evaluation.
 
-直したところは、根拠メモも合わせて直す。
+Where you fix something, fix the evidence notes too.
 
-## 5. 日本語を校正する
+## 5. Proofread the Japanese
 
-docs-rulesスキルのルールで原稿を校正する。docs-rulesのルールを全部読み込むと数万トークンを使うため、ここでは予算の上限を決めて行う。手順と上限の変え方は `references/proofreading.md` にある。既定の上限は次のとおり。
+Proofread the manuscript with the rules of the docs-rules skill. Loading all the docs-rules rules uses tens of thousands of tokens, so here set a budget cap. The procedure and how to change the caps are in `references/proofreading.md`. The default caps are as follows.
 
-| 項目 | 既定値 |
+| Item | Default |
 | --- | --- |
-| 機械の採点（`score.mjs`） | 1回。LLMのトークンをほとんど使わない |
-| 書き直しに渡す違反 | 最大30件 |
-| 書き直しの回数 | 1回 |
-| docs-rulesの検査で仕上げる（違反の数の上限なし、`lookup.mjs`と`diff.mjs`も使う） | 行わない。利用者が「しっかり校正して」と頼んだときだけ行う |
+| Mechanical scoring (`score.mjs`) | Once. Uses almost no LLM tokens |
+| Violations passed to rewriting | Up to 30 |
+| Number of rewrites | Once |
+| Finishing with docs-rules inspection (no cap on the number of violations; also uses `lookup.mjs` and `diff.mjs`) | Not done. Only when the user asked for 「しっかり校正して」 |
 
-docs-rulesが入っていない環境では、校正を飛ばし、そのことを最後の報告に書く。
+In an environment without docs-rules, skip proofreading and write that in the final report.
 
-校正では、事実の内容を変えない。言い回しだけを直し、数値、根拠の場所、`原文："..."` の中身には触れない。校正の後にもう一度 `check_quotes.py` を実行し、引用が壊れていないことを確かめる。
+In proofreading, do not change the factual content. Fix only the wording, and do not touch numbers, evidence locations, or the contents of `原文："..."`. After proofreading, run `check_quotes.py` once more and confirm that the quotes are not broken.
 
-## 6. HTMLにして公開する
+## 6. Turn it into HTML and publish
 
 ```bash
 node <スキルのディレクトリ>/scripts/render.mjs <作業フォルダー>/report.md <出力先>.html --theme dads \
   --footer "〔 〕は根拠の場所（PDFのページ、節、図表）を示します。このレポートは、論文に書かれた内容だけを根拠にまとめたものです。正確な内容は原文で確かめてください。"
 ```
 
-Node.js 18以上で動く。npmのパッケージを入れなくてよい。Node.jsがなくて動かせないときは、HTMLを手で書かずに、その旨と `report.md` のパスを最後の報告に書く。
+Runs on Node.js 18 or later. No npm packages need to be installed. If Node.js is missing and it cannot run, do not write HTML by hand; write that fact and the path of `report.md` in the final report.
 
-デジタル庁デザインシステム（DADS）のトークンに沿ったHTMLを、外部のファイルなしの1ファイルで作る。ライトとダークの両方に対応し、目次、根拠の場所の強調、引用の表示を整える。デザインの出典と変え方は `references/design.md` にある。
+It makes HTML that follows the tokens of the Digital Agency Design System (デジタル庁デザインシステム, DADS) as a single file with no external files. It supports both light and dark, and arranges the table of contents, highlighting of evidence locations, and display of quotes. The origin of the design and how to change it are in `references/design.md`.
 
-- Artifactツールがある環境：作ったHTMLをArtifactとして公開し、リンクを利用者に示す。`icon` は `book` にする
-- claude.aiなどのアプリ：作ったHTMLをArtifactとして表示する。表示できなければ、HTMLのファイルを利用者がダウンロードできる形で渡す
-- どちらでもない環境：HTMLのファイルのパスを示す
+- Environment with the Artifact tool: publish the HTML as an Artifact and show the user the link. Set `icon` to `book`
+- Apps such as claude.ai: display the HTML as an Artifact. If it cannot be displayed, pass the HTML file in a form the user can download
+- Environment with neither: show the path of the HTML file
 
-HTMLを手で書き換えない。直したいところがあれば `report.md` を直して作り直す。原稿とHTMLの中身がずれないようにするためである。
+Do not rewrite the HTML by hand. To change something, edit `report.md` and rebuild, so the contents of the manuscript and the HTML do not diverge.
 
-## 最後の報告
+## Final report
 
-チャットには、レポートの中身を繰り返さず、次だけを短く書く。
+In chat, do not repeat the contents of the report; write only the following, briefly.
 
 ```text
 分析レポート：<ArtifactのリンクかHTMLのパス>
@@ -141,4 +143,4 @@ HTMLを手で書き換えない。直したいところがあれば `report.md` 
 校正：機械の採点で違反18件 → 書き直し1回で残り2件
 ```
 
-全文が手に入らなかった、図が読めなかったなど、分析の範囲を狭めた事情があれば、ここに書く。
+If there were circumstances that narrowed the scope of the analysis, such as the full text being unobtainable or a figure being unreadable, write them here.
