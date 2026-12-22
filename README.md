@@ -32,11 +32,10 @@
 
 ### claude.aiなどのアプリ
 
-[Releases](https://github.com/knk1313/paper-analysis/releases)から`paper-analysis-vX.Y.Z.zip`を取得し、アプリのスキルの設定でアップロードします。新しい版を使うときは、新しい版のzipをアップロードし直します。zipは、リリースを公開したときにGitHub Actionsが作ります。
+[Releases](https://github.com/knk1313/paper-analysis/releases)から`paper-analysis-vX.Y.Z.zip`を取得し、アプリのスキルの設定でアップロードします。新しい版を使うときは、新しい版のzipをアップロードし直します。
 
 日本語の校正も行うときは、[docs-rulesのReleases](https://github.com/knk1313/docs-rules/releases)のzipも同じようにアップロードします。アプリでは、次の点がClaude Codeと違います。
 
-- AIによる評価の費用の上限を強制できないため、読むルールのファイルを絞って行います
 - 実行環境に`pdftotext`がない場合は、PDFをページごとに読むため、引用の照合の精度が下がります
 
 ## 使い方
@@ -49,7 +48,7 @@ DOI <DOI> の論文の中身を押さえたい
 
 スキルが使われないときは、`/paper-analysis`と打って呼び出してください。
 
-AIによる評価を含めて丁寧に校正したいときは「しっかり校正して」と添えてください。費用の上限は既定で0.50ドルで、環境変数`PAPER_ANALYSIS_PROOF_BUDGET_USD`で変えられます。
+丁寧に校正したいときは「しっかり校正して」と添えてください。docs-rulesの検査で、違反の数の上限なしに直します。
 
 ## 必要なもの
 
@@ -76,6 +75,8 @@ AIによる評価を含めて丁寧に校正したいときは「しっかり校
 ```bash
 python3 -m unittest discover -s tests
 ```
+
+リリースするときは、`.claude-plugin/plugin.json`の`version`を上げたPRをマージします。mainに入ると、GitHub Actionsがタグ「v<版>」とリリースを作り、zipを添付します。Claude Codeのプラグインも、`version`が上がったときに更新されます。
 
 ## 引用する論文の権利
 

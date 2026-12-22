@@ -11,6 +11,13 @@ on:
       tag:
         description: "zipを添付するReleaseのタグ（例：v0.1.0）"
         required: true
+  # release-on-main.yml から呼ぶとき。GITHUB_TOKENで作ったReleaseでは「published」が動かないため
+  workflow_call:
+    inputs:
+      tag:
+        description: "zipを添付するReleaseのタグ（例：v0.1.0）"
+        required: true
+        type: string
 
 permissions: {}
 
