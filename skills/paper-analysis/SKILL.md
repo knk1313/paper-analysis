@@ -86,7 +86,7 @@ The last row is important. When an explanation from outside the paper (the meani
 python3 <スキルのディレクトリ>/scripts/check_quotes.py <作業フォルダー>/report.md <作業フォルダー>/paper.txt
 ```
 
-`<スキルのディレクトリ>` (the skill directory) is the absolute path of the directory containing this SKILL.md. If a `原文："..."` in the manuscript is not found in the body, it is reported with the line number. A quote that is not found is either a copying mistake or a sentence that is not in the paper. Search `paper.txt` and fix it to the correct sentence, or delete the quote. Lines with `（図から読み取り）` are excluded from matching.
+`<スキルのディレクトリ>` (the skill directory) is the absolute path of the directory containing this SKILL.md. If a `原文："..."` in the manuscript is not found in the body, it is reported with the line number. A quote whose quotation marks are missing or not closed cannot be matched, and is also reported. A quote that is not found is either a copying mistake or a sentence that is not in the paper. Search `paper.txt` and fix it to the correct sentence, or delete the quote. Lines with `（図から読み取り）` are excluded from matching.
 
 ### Matching numbers and claims (check by reading)
 

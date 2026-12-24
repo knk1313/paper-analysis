@@ -37,6 +37,59 @@ class CheckQuotesTest(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("L1:", r.stdout)
 
+    def check(self, md: str) -> subprocess.CompletedProcess:
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "r.md"
+            p.write_text(md, encoding="utf-8")
+            return run("check_quotes.py", str(p), str(FIXTURES / "paper.txt"))
+
+    def test_quote_is_checked_wherever_it_is_written(self):
+        # 論文にない引用を、照合せずに成功で終わらせない
+        for md in (
+            '原文："Not in the paper" と著者は述べている〔p.1〕。\n',
+            '| 主張 | 原文："Not in the paper" |\n',
+            '- 結果である\n  原文："Not in\n  the paper"\n',
+            '> 原文："Not in\n> the paper"\n',
+            '> 原文：「論文にない文」\n',
+            '> **原文：** "Not in the paper"\n',
+            '> 原文："the "best" model is not in the paper" である\n',
+        ):
+            with self.subTest(md):
+                r = self.check(md)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn("引用 1件のうち一致 0件、不一致 1件", r.stdout)
+
+    def test_matching_quote_passes_in_the_same_places(self):
+        for md in (
+            '原文："The correlation with human ratings was 0.91" と著者は述べている〔p.2〕。\n',
+            '| 主張 | 原文："Our method improves coverage of minority opinions" |\n',
+            '> 原文："Our method improves coverage of\n> minority opinions in every setting we tested."\n>\n> 続きの段落\n',
+            '> 原文："Our method improves coverage [...] in every setting we tested"\n',
+            '> 原文：\n> "Our method improves coverage of minority opinions"\n',
+        ):
+            with self.subTest(md):
+                r = self.check(md)
+                self.assertEqual(r.returncode, 0, r.stdout)
+                self.assertIn("引用 1件のうち一致 1件、不一致 0件", r.stdout)
+
+    def test_unreadable_quote_is_reported(self):
+        for md in ("> 原文：Our method improves coverage\n", '> 原文："Our method improves coverage\n'):
+            with self.subTest(md):
+                r = self.check(md)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn("照合できない 1件", r.stdout)
+                self.assertIn("L1: 引用符がないか、閉じていない", r.stdout)
+
+    def test_label_in_prose_is_not_a_quote(self):
+        r = self.check("訳語には原語を添えた（原文：coverage）。\n")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("引用 0件", r.stdout)
+
+    def test_figure_quote_over_two_lines_is_skipped(self):
+        r = self.check('> 原文："Accuracy by\n> city"（図から読み取り）\n')
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("図から読み取り 1件", r.stdout)
+
     def test_bad_arguments(self):
         r = run("check_quotes.py", "only-one-arg")
         self.assertEqual(r.returncode, 2)
