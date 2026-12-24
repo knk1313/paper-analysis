@@ -55,7 +55,7 @@ DOI <DOI> の論文の中身を押さえたい
 - Python 3.9以上（引用の照合と校正のスクリプト。標準ライブラリーだけで動きます）
 - Node.js 18以上（HTMLへの変換。npmのパッケージは要りません）
 - `pdftotext`（poppler）。なくても動きますが、引用の照合の精度が下がります。macOSでは`brew install poppler`
-- 校正に使う場合：Node.js 18以上とdocs-rules
+- 日本語の校正もする場合：docs-rulesと、Node.js 22.12以上、npm。Node.jsがこれより古いと、校正だけを省きます
 
 ## 構成
 
