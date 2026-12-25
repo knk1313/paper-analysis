@@ -71,10 +71,6 @@ def find_quotes(lines: list[str]):
         for k, label in enumerate(labels):
             last = k + 1 == len(labels)
             rest = line[label.end() : None if last else labels[k + 1].start()]
-            m = QUOTE.match(rest)
-            if m:
-                yield i + 1, m.group(1), line
-                continue
             block = [rest]
             if last:
                 for following in lines[i + 1 :]:
@@ -83,7 +79,11 @@ def find_quotes(lines: list[str]):
                     block.append(re.sub(r"^[\s>]+", "", following))
             text = "\n".join(block).lstrip()
             end = closing(text) if text[:1] in ("“", '"', *PAIRS) else None
-            if end:
+            m = QUOTE.match(rest)
+            # 引用の途中で切って残りを照合しないことがないよう、2つの取り方のうち長いほうを使う（中の「"語" (略語)」で切れることがある）
+            if m and m.end() - 1 > (end or 0):
+                yield i + 1, m.group(1), line
+            elif end:
                 yield i + 1, text[1:end], line + text[end:].split("\n")[0]
             elif text[:1] in ("“", '"', *PAIRS) or not line[: label.start()].strip(" >-*"):
                 # 行の頭の「原文：」は引用の書き方なので、引用符がなければ知らせる。文の途中の「原文：」は、ふつうの語とみなす
