@@ -68,9 +68,10 @@ def protected(line_text: str, column: int | None, excerpt: str) -> bool:
     if "原文：" in line_text or line_text.lstrip().startswith(">"):
         return True
     for m in CITATION.finditer(line_text):
-        if column is not None and m.start() < column <= m.end() + 1:
-            return True
-        if excerpt and excerpt in m.group(0):
+        if column is not None:
+            if m.start() < column <= m.end() + 1:
+                return True
+        elif excerpt and excerpt in m.group(0):
             return True
     return False
 

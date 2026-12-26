@@ -72,6 +72,25 @@ class CheckQuotesTest(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stdout)
                 self.assertIn("引用 1件のうち一致 1件、不一致 0件", r.stdout)
 
+    def test_parenthesis_after_inner_quote_marks_does_not_end_the_quote(self):
+        # 引用の中の「"語" (略語)」で切ると、残りを照合しないまま「一致」になる
+        with tempfile.TemporaryDirectory() as d:
+            paper, report = Path(d) / "paper.txt", Path(d) / "r.md"
+            paper.write_text('We use the "base" (12-layer) model for all runs.', encoding="utf-8")
+            for quote, code in (
+                ('"We use the "base" (24-layer) model and beat every baseline"', 1),
+                ('"We use the "base" (24-layer) model" である', 1),
+                ('"We use the "base" (24-layer)\n> model"', 1),
+                ('"We use the "base" (12-layer) model for all runs"〔p.1〕', 0),
+                ('"We use the "base" (12-layer)\n> model" (p.1)', 0),
+                ('"We use the "base""〔p.1〕。著者は"base"〔p.1〕と呼ぶ', 0),
+            ):
+                with self.subTest(quote):
+                    report.write_text(f"> 原文：{quote}\n", encoding="utf-8")
+                    r = run("check_quotes.py", str(report), str(paper))
+                    self.assertEqual(r.returncode, code, r.stdout)
+                    self.assertIn("引用 1件", r.stdout)
+
     def test_unreadable_quote_is_reported(self):
         for md in ("> 原文：Our method improves coverage\n", '> 原文："Our method improves coverage\n'):
             with self.subTest(md):
@@ -202,6 +221,12 @@ class ProofFilterTest(unittest.TestCase):
         self.assertTrue(self.proof.protected('> 原文："It works."', 3, "It"))
         self.assertTrue(self.proof.protected("結果である〔p.2 §3〕。", None, "p.2 §3"))
         self.assertFalse(self.proof.protected("結果であるべき。", 6, "べき"))
+
+    def test_same_character_outside_citation_is_kept(self):
+        # 「〔p.2 §3〕」の中の空白と同じ文字だからといって、文のほうの指摘まで外さない
+        line = "正解率は 91.2%だった〔p.2 §3〕。"
+        self.assertFalse(self.proof.protected(line, line.index(" ") + 1, " "))
+        self.assertTrue(self.proof.protected(line, line.rindex(" ") + 1, " "))
 
 
 if __name__ == "__main__":
