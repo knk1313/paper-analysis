@@ -201,6 +201,33 @@ class RenderLooseListTest(unittest.TestCase):
         self.assertIn("<pre><code>1.読む\n2.登録する</code></pre>", html)
 
 
+class RenderReportNotationTest(unittest.TestCase):
+    """レポートの型どおりに書いた原稿で起きやすい記法。render.mjs が md-renderer の古い版に戻ると落ちる。"""
+
+    body = RenderLooseListTest.body
+
+    def test_doi_with_parentheses(self):
+        html = self.body("| 項目 | 内容 |\n| --- | --- |\n| 識別子 | [DOI](https://doi.org/10.1016/S0000-0000(20)00000-0) |\n")
+        self.assertIn('href="https://doi.org/10.1016/S0000-0000(20)00000-0"', html)
+
+    def test_link_text_with_brackets(self):
+        html = self.body("[[2401.01234] 架空の論文](https://arxiv.org/abs/2401.01234)\n")
+        self.assertIn('href="https://arxiv.org/abs/2401.01234"', html)
+        self.assertIn(">[2401.01234] 架空の論文</a>", html)
+
+    def test_numbers_continue_after_quote(self):
+        html = self.body('1. 主張1\n\n> 原文："A."\n\n2. 主張2\n')
+        self.assertIn('<ol start="2"><li>主張2</li></ol>', html)
+
+    def test_guidance_comment_after_paragraph_is_dropped(self):
+        html = self.body("主な結果である。\n<!-- 著者の解釈は書き分ける -->\n")
+        self.assertNotIn("書き分ける", html)
+
+    def test_code_block_in_list_item(self):
+        html = self.body("- 式\n\n  ```\n  a = 1\n  b = 2\n  ```\n- 次\n")
+        self.assertIn("<pre><code>a = 1\nb = 2</code></pre>", html)
+
+
 class ProofFilterTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
