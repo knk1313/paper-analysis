@@ -25,6 +25,8 @@ from pathlib import Path
 SEARCH_PATTERNS = [
     "~/.claude/plugins/marketplaces/*/skills/docs-rules/evaluators/score.mjs",
     "~/.claude/plugins/cache/*/docs-rules/*/skills/docs-rules/evaluators/score.mjs",
+    # claude.aiで入れたスキルが、クラウドで動くClaude Codeなどに同期される場所
+    "~/.claude/plugins/synced/*/docs-rules/skills/docs-rules/evaluators/score.mjs",
     "~/.claude/skills/docs-rules/evaluators/score.mjs",
     "~/.claude/skills/**/docs-rules/evaluators/score.mjs",
     "./.claude/skills/docs-rules/evaluators/score.mjs",

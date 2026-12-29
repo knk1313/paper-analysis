@@ -6,11 +6,13 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "skills" / "paper-analysis" / "scripts"
@@ -254,6 +256,22 @@ class ProofFilterTest(unittest.TestCase):
         line = "正解率は 91.2%だった〔p.2 §3〕。"
         self.assertFalse(self.proof.protected(line, line.index(" ") + 1, " "))
         self.assertTrue(self.proof.protected(line, line.rindex(" ") + 1, " "))
+
+    def test_docs_rules_is_found_in_every_place_claude_installs_it(self):
+        # 同期されたプラグインの置き場所（synced）は、claude.aiで入れたスキルをクラウドのClaude Codeなどで使うときのもの
+        places = [
+            ".claude/plugins/synced/0000_1111/docs-rules/skills/docs-rules",
+            ".claude/plugins/cache/docs-rules/docs-rules/0.8.4/skills/docs-rules",
+            ".claude/plugins/marketplaces/docs-rules/skills/docs-rules",
+            ".claude/skills/docs-rules",
+        ]
+        for place in places:
+            with self.subTest(place), tempfile.TemporaryDirectory() as home:
+                score = Path(home) / place / "evaluators" / "score.mjs"
+                score.parent.mkdir(parents=True)
+                score.touch()
+                with mock.patch.dict(os.environ, {"HOME": home, "USERPROFILE": home, "DOCS_RULES_SCORE": ""}):
+                    self.assertEqual(self.proof.find_score(None), score)
 
 
 if __name__ == "__main__":
